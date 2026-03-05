@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-LOGS | Virtual Phone Numbers</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://checkout.flutterwave.com/v3.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+:root {
+  --bg: #0e0618;
+  --surface: #160d24;
+  --card: #1c1030;
+  --card2: #221440;
+  --purple: #7c3aed;
+  --purple2: #9f5dfa;
+  --purple3: #c084fc;
+  --accent: #a855f7;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --text: #f1e8ff;
+  --muted: #7c6a9a;
+  --border: rgba(124,58,237,0.25);
+  --glow: 0 0 30px rgba(124,58,237,0.35);
+  --glow2: 0 0 20px rgba(168,85,247,0.4);
+  --radius: 14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* BG */
+.bg-mesh{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 20% 20%,rgba(124,58,237,0.12) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 60% at 80% 80%,rgba(168,85,247,0.08) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 40% at 50% 50%,rgba(192,132,252,0.04) 0%,transparent 70%)}
+.bg-dots{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(124,58,237,0.15) 1px,transparent 1px);
+  background-size:32px 32px}
+
+/* PAGES */
+.page{display:none;min-height:100vh;position:relative;z-index:1}
+.page.active{display:flex;flex-direction:column}
+
+/* NAV */
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 48px;
+  border-bottom:1px solid var(--border);background:rgba(14,6,24,0.85);
+  backdrop-filter:blur(24px);position:sticky;top:0;z-index:200}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.7rem;
+  background:linear-gradient(135deg,#c084fc,#7c3aed);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;
+  letter-spacing:-0.02em}
+.logo span{font-size:0.5rem;vertical-align:super;color:#c084fc;-webkit-text-fill-color:#c084fc}
+.nav-right{display:flex;gap:12px;align-items:center}
+.nav-link{color:var(--muted);font-size:0.9rem;font-weight:600;cursor:pointer;
+  transition:color .2s;padding:4px 8px;text-decoration:none}
+.nav-link:hover{color:var(--accent)}
+
+/* BUTTONS */
+.btn{padding:11px 26px;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.9rem;font-weight:700;cursor:pointer;transition:all .25s;border:none;
+  letter-spacing:0.02em;display:inline-flex;align-items:center;gap:8px}
+.btn-purple{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;box-shadow:var(--glow)}
+.btn-purple:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(124,58,237,0.5)}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--border)}
+.btn-outline:hover{background:rgba(124,58,237,0.1);border-color:var(--accent)}
+.btn-green{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(34,197,94,0.4)}
+.btn-red{background:linear-gradient(135deg,#b91c1c,#ef4444);color:#fff}
+.btn-sm{padding:7px 16px;font-size:0.8rem;border-radius:8px}
+.btn-full{width:100%;justify-content:center;padding:15px}
+
+/* INPUTS */
+.inp-group{margin-bottom:18px}
+.inp-label{display:block;font-size:0.78rem;font-weight:700;color:var(--muted);
+  letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px}
+.inp{width:100%;padding:13px 16px;background:var(--card2);border:1.5px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.95rem;font-weight:500;outline:none;transition:all .25s}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(168,85,247,0.15)}
+.inp::placeholder{color:rgba(124,106,154,0.5)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;z-index:9999;
+  background:var(--card2);border:1.5px solid var(--purple);border-radius:var(--radius);
+  padding:14px 22px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:0.9rem;
+  box-shadow:var(--glow);transform:translateX(120%);transition:transform .4s cubic-bezier(.16,1,.3,1);
+  max-width:340px}
+.toast.show{transform:translateX(0)}
+.toast.success{border-color:var(--green)}
+.toast.error{border-color:var(--red)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1.5px solid var(--border);border-radius:20px;
+  padding:40px;width:100%;max-width:480px;position:relative;
+  animation:modalIn .35s cubic-bezier(.16,1,.3,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(.94) translateY(20px)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:16px;right:20px;background:none;border:none;
+  color:var(--muted);font-size:1.4rem;cursor:pointer;transition:color .2s}
+.modal-close:hover{color:var(--text)}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:6px}
+.modal-sub{color:var(--muted);font-size:0.9rem;margin-bottom:28px}
+
+/* ── LANDING ── */
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:80px 24px 60px;position:relative}
+.hero-chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(168,85,247,0.35);
+  border-radius:999px;padding:6px 18px;font-size:0.78rem;font-weight:700;color:var(--purple3);
+  letter-spacing:0.1em;text-transform:uppercase;margin-bottom:36px;
+  background:rgba(124,58,237,0.08);animation:fadeUp .7s ease both}
+.hero-chip::before{content:'●';color:var(--green);font-size:0.5rem;animation:blink 1.5s infinite}
+.hero-h1{font-family:'Syne',sans-serif;font-size:clamp(3.5rem,10vw,7.5rem);font-weight:800;
+  line-height:1.0;letter-spacing:-0.03em;animation:fadeUp .8s .15s ease both}
+.hero-h1 .e{background:linear-gradient(135deg,#c084fc,#7c3aed,#a855f7);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:inline-block;animation:glitch 5s 3s infinite}
+@keyframes glitch{0%,88%,100%{transform:none;filter:none}
+  90%{transform:translate(-3px,1px);filter:hue-rotate(60deg)}
+  92%{transform:translate(3px,-1px);filter:hue-rotate(-60deg)}
+  94%{transform:translate(-1px,2px);filter:none}
+  96%{transform:translate(2px,-1px);filter:hue-rotate(30deg)}}
+.hero-sub{font-size:1.15rem;color:var(--muted);font-weight:500;margin:20px 0 14px;
+  animation:fadeUp .8s .3s ease both}
+.hero-desc{max-width:520px;margin:0 auto 48px;font-size:1rem;color:rgba(241,232,255,0.6);
+  line-height:1.75;animation:fadeUp .8s .45s ease both}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .6s ease both}
+.hero-btns .btn{padding:15px 36px;font-size:1rem}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border)}
+.stat{padding:30px;text-align:center;border-right:1px solid var(--border);transition:background .3s}
+.stat:last-child{border-right:none}
+.stat:hover{background:rgba(124,58,237,0.06)}
+.stat-n{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--purple3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-l{font-size:0.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;
+  letter-spacing:0.1em;margin-top:4px}
+
+.features{padding:90px 60px;background:var(--surface)}
+.section-tag{font-size:0.75rem;font-weight:700;color:var(--accent);letter-spacing:0.2em;
+  text-transform:uppercase;margin-bottom:14px}
+.section-h{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;margin-bottom:56px;
+  line-height:1.2}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.feat-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);
+  padding:32px;transition:all .3s;position:relative;overflow:hidden}
+.feat-card::after{content:'';position:absolute;top:0;left:0;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--purple),var(--purple3));
+  transform:scaleX(0);transition:transform .3s;transform-origin:left}
+.feat-card:hover{border-color:rgba(168,85,247,0.5);transform:translateY(-4px);box-shadow:var(--glow)}
+.feat-card:hover::after{transform:scaleX(1)}
+.feat-icon{width:52px;height:52px;background:rgba(124,58,237,0.15);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:20px;
+  border:1.5px solid rgba(124,58,237,0.25)}
+.feat-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:10px}
+.feat-desc{color:var(--muted);font-size:0.9rem;line-height:1.65}
+
+.pricing-sec{padding:90px 60px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;max-width:960px;margin:0 auto}
+.price-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;
+  padding:36px;text-align:center;transition:all .3s;position:relative}
+.price-card.hot{border-color:var(--accent);box-shadow:var(--glow)}
+.price-card.hot::before{content:'MOST POPULAR';position:absolute;top:-13px;left:50%;
+  transform:translateX(-50%);background:linear-gradient(135deg,var(--purple),var(--purple2));
+  color:#fff;font-size:0.65rem;font-weight:800;letter-spacing:0.2em;padding:4px 14px;border-radius:999px}
+.price-tier{font-size:0.8rem;font-weight:700;color:var(--muted);letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:18px}
+.price-amt{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--purple3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.price-period{color:var(--muted);font-size:0.85rem;margin-bottom:28px}
+.price-list{list-style:none;text-align:left;margin-bottom:28px}
+.price-list li{padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);
+  font-size:0.9rem;color:rgba(241,232,255,0.8);display:flex;align-items:center;gap:10px}
+.price-list li::before{content:'✦';color:var(--accent);font-size:0.65rem;flex-shrink:0}
+
+footer{padding:28px 48px;border-top:1px solid var(--border);display:flex;
+  justify-content:space-between;align-items:center;background:rgba(14,6,24,0.9)}
+.footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;
+  background:linear-gradient(135deg,#c084fc,#7c3aed);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-txt{color:var(--muted);font-size:0.82rem}
+
+/* ── AUTH PAGE ── */
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:60px 20px}
+.auth-box{width:100%;max-width:440px;background:var(--card);border:1.5px solid var(--border);
+  border-radius:20px;padding:44px 40px;position:relative;
+  box-shadow:0 40px 80px rgba(0,0,0,0.4);animation:fadeUp .5s ease both}
+.auth-box::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:50%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+.auth-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;text-align:center;
+  background:linear-gradient(135deg,#c084fc,#7c3aed);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:4px}
+.auth-tagline{text-align:center;color:var(--muted);font-size:0.82rem;font-weight:600;
+  letter-spacing:0.1em;text-transform:uppercase;margin-bottom:32px}
+.auth-tabs{display:flex;background:var(--card2);border-radius:10px;padding:4px;
+  margin-bottom:28px;border:1.5px solid var(--border)}
+.auth-tab{flex:1;padding:10px;background:none;border:none;color:var(--muted);
+  font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.9rem;
+  cursor:pointer;border-radius:8px;transition:all .25s}
+.auth-tab.on{background:rgba(124,58,237,0.2);color:var(--accent)}
+
+/* OTP boxes */
+.otp-row{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.otp-inp{width:48px;height:52px;text-align:center;font-size:1.2rem;font-weight:700;
+  background:var(--card2);border:1.5px solid var(--border);border-radius:10px;
+  color:var(--text);outline:none;transition:all .25s}
+.otp-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(168,85,247,0.15)}
+
+/* ── DASHBOARD ── */
+.dash-wrap{flex:1;display:flex}
+.sidebar{width:230px;background:var(--surface);border-right:1px solid var(--border);
+  padding:24px 12px;flex-shrink:0}
+.side-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;
+  background:linear-gradient(135deg,#c084fc,#7c3aed);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  padding:8px 12px;margin-bottom:24px}
+.side-sec{font-size:0.65rem;font-weight:700;color:var(--muted);letter-spacing:0.2em;
+  text-transform:uppercase;padding:0 12px;margin-bottom:6px;margin-top:16px}
+.side-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
+  cursor:pointer;color:var(--muted);font-weight:600;font-size:0.9rem;transition:all .25s}
+.side-item:hover,.side-item.on{background:rgba(124,58,237,0.15);color:var(--accent)}
+.side-item .ic{width:20px;text-align:center;font-size:1rem}
+
+.dash-main{flex:1;padding:36px;overflow-y:auto}
+.dash-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px}
+.dash-greet{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800}
+.dash-greet span{background:linear-gradient(135deg,var(--accent),var(--purple3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.dash-sub{color:var(--muted);font-size:0.88rem;margin-top:4px}
+.wallet-pill{background:rgba(124,58,237,0.15);border:1.5px solid var(--border);border-radius:999px;
+  padding:10px 20px;display:flex;align-items:center;gap:10px}
+.wallet-amt{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;
+  background:linear-gradient(135deg,var(--green),#4ade80);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.kpi{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px;
+  transition:all .3s}
+.kpi:hover{border-color:rgba(168,85,247,0.4);transform:translateY(-2px)}
+.kpi-label{font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:10px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--purple3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.kpi-sub{font-size:0.78rem;color:var(--muted);margin-top:4px}
+
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.sec-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800}
+
+.table-wrap{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.t-head{display:grid;padding:12px 20px;background:var(--card2);
+  border-bottom:1px solid var(--border);font-size:0.72rem;font-weight:700;
+  color:var(--muted);letter-spacing:0.1em;text-transform:uppercase}
+.t-row{display:grid;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.04);
+  align-items:center;transition:background .2s;font-size:0.88rem}
+.t-row:last-child{border-bottom:none}
+.t-row:hover{background:rgba(124,58,237,0.05)}
+.t-num{font-weight:700;color:var(--accent);font-size:0.9rem}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;
+  font-size:0.72rem;font-weight:700}
+.badge.active{background:rgba(34,197,94,0.12);color:var(--green)}
+.badge.expired{background:rgba(239,68,68,0.12);color:var(--red)}
+.badge.pending{background:rgba(245,158,11,0.12);color:var(--yellow)}
+.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 1.5s infinite}
+
+/* BUY NUMBER */
+.buy-wrap{flex:1;padding:40px 48px}
+.buy-h{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:6px}
+.buy-s{color:var(--muted);margin-bottom:40px}
+.buy-grid{display:grid;grid-template-columns:1fr 340px;gap:32px}
+.search-inp{width:100%;padding:13px 18px;background:var(--card);border:1.5px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:0.95rem;outline:none;transition:all .25s;margin-bottom:20px}
+.search-inp:focus{border-color:var(--accent)}
+.search-inp::placeholder{color:var(--muted)}
+.ctry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;
+  max-height:520px;overflow-y:auto}
+.ctry-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;
+  padding:16px 14px;cursor:pointer;text-align:center;transition:all .25s}
+.ctry-card:hover,.ctry-card.sel{border-color:var(--accent);background:rgba(124,58,237,0.1);
+  box-shadow:var(--glow)}
+.ctry-flag{font-size:1.8rem;margin-bottom:6px}
+.ctry-name{font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:3px}
+.ctry-price{font-size:0.75rem;color:var(--accent);font-weight:700}
+
+.order-box{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:30px;
+  position:sticky;top:90px}
+.order-h{font-family:'Syne',sans-serif;font-weight:800;margin-bottom:20px;padding-bottom:14px;
+  border-bottom:1px solid var(--border)}
+.order-row{display:flex;justify-content:space-between;padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.88rem;color:rgba(241,232,255,0.75)}
+.order-total{display:flex;justify-content:space-between;padding:14px 0;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;color:var(--accent)}
+.pay-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.pay-opt{padding:10px;background:var(--card2);border:1.5px solid var(--border);border-radius:8px;
+  font-size:0.78rem;font-weight:700;cursor:pointer;transition:all .25s;color:var(--muted);
+  text-align:center}
+.pay-opt:hover,.pay-opt.on{border-color:var(--accent);color:var(--accent);background:rgba(124,58,237,0.1)}
+
+/* ADMIN */
+.admin-nav{background:rgba(14,6,24,0.95);border-bottom:1px solid rgba(239,68,68,0.3)}
+.admin-badge{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);
+  color:var(--red);border-radius:999px;padding:3px 12px;font-size:0.72rem;font-weight:700}
+.admin-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);
+  background:var(--surface);overflow-x:auto}
+.admin-tab{padding:14px 22px;font-weight:700;font-size:0.88rem;color:var(--muted);
+  cursor:pointer;border-bottom:2px solid transparent;transition:all .25s;white-space:nowrap}
+.admin-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.admin-content{padding:36px;flex:1;overflow-y:auto}
+.admin-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:32px}
+.admin-kpi{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px}
+.admin-kpi-l{font-size:0.72rem;font-weight:700;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.admin-kpi-v{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800}
+
+.price-editor{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:24px}
+.price-editor h3{font-family:'Syne',sans-serif;font-weight:800;margin-bottom:20px;font-size:1.1rem}
+.price-row-edit{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.price-row-edit:last-child{border-bottom:none}
+.price-row-edit .flag{font-size:1.3rem;width:36px;text-align:center}
+.price-row-edit .cname{flex:1;font-weight:600;font-size:0.9rem}
+.price-row-edit .price-inp{width:110px;padding:8px 12px;background:var(--card2);border:1.5px solid var(--border);
+  border-radius:8px;color:var(--text);font-size:0.9rem;font-weight:700;text-align:center;outline:none}
+.price-row-edit .price-inp:focus{border-color:var(--accent)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.2);
+  border-top-color:currentColor;border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+
+/* Number reveal box */
+.number-reveal{background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(168,85,247,0.1));
+  border:2px solid var(--accent);border-radius:16px;padding:28px;text-align:center;
+  margin:20px 0;display:none}
+.number-reveal.show{display:block;animation:fadeUp .5s ease}
+.nr-label{font-size:0.78rem;color:var(--muted);font-weight:700;letter-spacing:0.1em;
+  text-transform:uppercase;margin-bottom:10px}
+.nr-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--purple3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:0.05em}
+.nr-copy{margin-top:12px}
+
+@media(max-width:768px){
+  nav{padding:14px 20px}
+  .hero-h1{font-size:3.5rem}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .features,.pricing-sec{padding:60px 20px}
+  .buy-grid{grid-template-columns:1fr}
+  .dash-wrap{flex-direction:column}
+  .sidebar{width:100%;display:flex;overflow-x:auto;padding:12px}
+  .dash-main{padding:20px}
+  .buy-wrap{padding:24px 20px}
+  footer{flex-direction:column;gap:10px;text-align:center}
+  .admin-content{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="bg-dots"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-icon">✓</span><span id="toast-msg"></span></div>
+
+<!-- OTP MODAL -->
+<div class="modal-overlay" id="otp-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('otp-modal')">×</button>
+    <div class="modal-title">Verify Your Email 📧</div>
+    <div class="modal-sub">We sent a 6-digit code to <strong id="otp-email-display"></strong></div>
+    <div class="otp-row">
+      <input class="otp-inp" maxlength="1" id="o1" oninput="otpNext(this,'o2')">
+      <input class="otp-inp" maxlength="1" id="o2" oninput="otpNext(this,'o3')" onkeydown="otpBack(event,'o1')">
+      <input class="otp-inp" maxlength="1" id="o3" oninput="otpNext(this,'o4')" onkeydown="otpBack(event,'o2')">
+      <input class="otp-inp" maxlength="1" id="o4" oninput="otpNext(this,'o5')" onkeydown="otpBack(event,'o3')">
+      <input class="otp-inp" maxlength="1" id="o5" oninput="otpNext(this,'o6')" onkeydown="otpBack(event,'o4')">
+      <input class="otp-inp" maxlength="1" id="o6" onkeydown="otpBack(event,'o5')">
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:0.82rem;margin-bottom:20px">
+      Didn't get it? <span style="color:var(--accent);cursor:pointer;font-weight:700" onclick="resendOTP()">Resend code</span>
+    </p>
+    <button class="btn btn-purple btn-full" onclick="verifyOTP()">VERIFY & CREATE ACCOUNT</button>
+  </div>
+</div>
+
+<!-- TOPUP MODAL -->
+<div class="modal-overlay" id="topup-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('topup-modal')">×</button>
+    <div class="modal-title">Top Up Wallet 💳</div>
+    <div class="modal-sub">Add funds to your E-Logs wallet</div>
+    <div class="inp-group">
+      <label class="inp-label">Amount (₦)</label>
+      <input class="inp" type="number" id="topup-amount" placeholder="e.g. 5000" min="500">
+    </div>
+    <button class="btn btn-purple btn-full" onclick="handleTopup()">PAY WITH FLUTTERWAVE</button>
+  </div>
+</div>
+
+<!-- NUMBER MODAL -->
+<div class="modal-overlay" id="num-modal">
+  <div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="closeModal('num-modal')">×</button>
+    <div class="modal-title" id="num-modal-title">Purchase Number</div>
+    <div class="modal-sub" id="num-modal-sub">Complete payment to get your virtual number</div>
+    <div class="number-reveal" id="num-reveal">
+      <div class="nr-label">Your Virtual Number</div>
+      <div class="nr-num" id="nr-number"></div>
+      <div class="nr-copy">
+        <button class="btn btn-outline btn-sm" onclick="copyNumber()">📋 Copy Number</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.8rem;margin-top:12px">
+        Valid for 24 hours · Powered by receivesms.com
+      </p>
+    </div>
+    <div id="num-pay-section">
+      <div style="background:var(--card2);border:1.5px solid var(--border);border-radius:12px;padding:18px;margin-bottom:20px">
+        <div class="order-row" style="border:none;padding:6px 0"><span>Country</span><span id="pm-country" style="font-weight:700"></span></div>
+        <div class="order-row" style="border:none;padding:6px 0"><span>Duration</span><span>24 Hours</span></div>
+        <div class="order-row" style="border:none;padding:6px 0;font-weight:800;font-size:1rem;color:var(--accent)"><span>Total</span><span id="pm-price"></span></div>
+      </div>
+      <button class="btn btn-purple btn-full" id="pay-btn" onclick="processNumberPayment()">
+        PAY & GET NUMBER
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ LANDING ═══════════════════════════════ -->
+<div class="page active" id="p-home">
+  <nav>
+    <div class="logo" onclick="goPage('p-home')">elogs<span>®</span></div>
+    <div class="nav-right">
+      <span class="nav-link" onclick="scrollTo2('features')">Features</span>
+      <span class="nav-link" onclick="scrollTo2('pricing')">Pricing</span>
+      <button class="btn btn-outline btn-sm" onclick="goPage('p-auth')">Login</button>
+      <button class="btn btn-purple btn-sm" onclick="goPage('p-auth');switchTab('signup')">Get Started</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-chip">Live · 50+ Countries · Instant Numbers</div>
+    <h1 class="hero-h1"><span class="e">e</span>logs</h1>
+    <p class="hero-sub">Virtual Phone Numbers, Delivered Instantly</p>
+    <p class="hero-desc">Buy a real phone number from any country. Receive SMS in real-time. Pay with Flutterwave. No contracts, no hardware.</p>
+    <div class="hero-btns">
+      <button class="btn btn-purple" onclick="goPage('p-auth');switchTab('signup')">Get Your Number →</button>
+      <button class="btn btn-outline" onclick="scrollTo2('features')">See How It Works</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-n" id="c1">0</div><div class="stat-l">Countries</div></div>
+    <div class="stat"><div class="stat-n" id="c2">0</div><div class="stat-l">Numbers Issued</div></div>
+    <div class="stat"><div class="stat-n" id="c3">0</div><div class="stat-l">SMS Delivered</div></div>
+    <div class="stat"><div class="stat-n" id="c4">0</div><div class="stat-l">Active Users</div></div>
+  </div>
+
+  <div class="features" id="features">
+    <div class="section-tag">✦ Core Features</div>
+    <h2 class="section-h">Built for Speed & Privacy</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Instant Activation</div><p class="feat-desc">Pay and get your number in under 10 seconds. No wait, no paperwork.</p></div>
+      <div class="feat-card"><div class="feat-icon">🌍</div><div class="feat-title">50+ Countries</div><p class="feat-desc">US, UK, Nigeria, India, Germany, France and 45+ more countries available right now.</p></div>
+      <div class="feat-card"><div class="feat-icon">💬</div><div class="feat-title">Real-Time SMS</div><p class="feat-desc">Powered by receivesms.com. Messages arrive in your dashboard instantly.</p></div>
+      <div class="feat-card"><div class="feat-icon">🔒</div><div class="feat-title">Privacy Shield</div><p class="feat-desc">Keep your personal number hidden. Perfect for OTPs, business, and signups.</p></div>
+      <div class="feat-card"><div class="feat-icon">💳</div><div class="feat-title">Flutterwave Pay</div><p class="feat-desc">Pay in Naira securely with cards, bank transfer, USSD, or mobile money.</p></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-title">Full Dashboard</div><p class="feat-desc">Manage all your numbers, view SMS history, and track usage in one place.</p></div>
+    </div>
+  </div>
+
+  <div class="pricing-sec" id="pricing">
+    <div style="text-align:center">
+      <div class="section-tag" style="display:inline-block">✦ Pricing</div>
+      <h2 class="section-h" style="margin-top:14px">Simple & Transparent</h2>
+    </div>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-tier">Single Number</div>
+        <div class="price-amt">₦1,800</div>
+        <div class="price-period">per number / 24 hours</div>
+        <ul class="price-list">
+          <li>1 Virtual Number</li><li>24-hour access</li>
+          <li>Unlimited SMS receive</li><li>5 countries</li><li>Dashboard access</li>
+        </ul>
+        <button class="btn btn-outline" style="width:100%" onclick="goPage('p-auth');switchTab('signup')">Buy Now</button>
+      </div>
+      <div class="price-card hot">
+        <div class="price-tier">Pro Wallet</div>
+        <div class="price-amt">₦9,999</div>
+        <div class="price-period">top-up / 6 numbers</div>
+        <ul class="price-list">
+          <li>6 Virtual Numbers</li><li>30-day access each</li>
+          <li>Unlimited SMS receive</li><li>50+ countries</li>
+          <li>Priority support</li><li>Number history</li>
+        </ul>
+        <button class="btn btn-purple" style="width:100%" onclick="goPage('p-auth');switchTab('signup')">Get Pro</button>
+      </div>
+      <div class="price-card">
+        <div class="price-tier">Enterprise</div>
+        <div class="price-amt">₦49,999</div>
+        <div class="price-period">per month / unlimited</div>
+        <ul class="price-list">
+          <li>Unlimited Numbers</li><li>Custom durations</li>
+          <li>All 50+ countries</li><li>API access</li>
+          <li>Dedicated support</li><li>Webhooks</li>
+        </ul>
+        <button class="btn btn-outline" style="width:100%" onclick="goPage('p-auth');switchTab('signup')">Contact Us</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">elogs</div>
+    <div class="footer-txt">Powered by receivesms.com · Payments by Flutterwave</div>
+    <div class="footer-txt">© 2025 E-Logs · Privacy · Terms</div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════ AUTH ═══════════════════════════════ -->
+<div class="page" id="p-auth">
+  <nav>
+    <div class="logo" onclick="goPage('p-home')">elogs<span>®</span></div>
+    <span class="nav-link" onclick="goPage('p-home')">← Home</span>
+  </nav>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">elogs</div>
+      <div class="auth-tagline">Virtual Phone Numbers</div>
+      <div class="auth-tabs">
+        <button class="auth-tab on" id="tab-login" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="f-login">
+        <div class="inp-group">
+          <label class="inp-label">Email</label>
+          <input class="inp" type="email" id="l-email" placeholder="you@example.com">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Password</label>
+          <input class="inp" type="password" id="l-pass" placeholder="••••••••">
+        </div>
+        <p style="text-align:right;margin-bottom:20px">
+          <span style="color:var(--muted);font-size:0.82rem;cursor:pointer" onclick="toast('Password reset link sent!','success')">Forgot password?</span>
+        </p>
+        <button class="btn btn-purple btn-full" id="login-btn" onclick="handleLogin()">LOGIN</button>
+        <p style="text-align:center;margin-top:18px;font-size:0.85rem;color:var(--muted)">
+          Admin? <span style="color:var(--accent);cursor:pointer;font-weight:700" onclick="goPage('p-admin-login')">Admin Portal →</span>
+        </p>
+      </div>
+
+      <!-- SIGNUP -->
+      <div id="f-signup" style="display:none">
+        <div class="inp-group">
+          <label class="inp-label">Full Name</label>
+          <input class="inp" type="text" id="s-name" placeholder="John Doe">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Email</label>
+          <input class="inp" type="email" id="s-email" placeholder="you@example.com">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Password</label>
+          <input class="inp" type="password" id="s-pass" placeholder="Min 8 characters">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Confirm Password</label>
+          <input class="inp" type="password" id="s-pass2" placeholder="••••••••">
+        </div>
+        <button class="btn btn-purple btn-full" id="signup-btn" onclick="handleSignup()">SEND VERIFICATION CODE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ DASHBOARD ═══════════════════════════════ -->
+<div class="page" id="p-dash">
+  <nav>
+    <div class="logo" onclick="goPage('p-home')">elogs<span>®</span></div>
+    <div class="nav-right">
+      <button class="btn btn-outline btn-sm" onclick="openModal('topup-modal')">+ Top Up</button>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,0.15);color:var(--red);border:1.5px solid rgba(239,68,68,0.3)" onclick="logout()">Logout</button>
+      <div id="user-avatar" style="width:36px;height:36px;background:linear-gradient(135deg,var(--purple),var(--purple3));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;color:#fff">JD</div>
+    </div>
+  </nav>
+  <div class="dash-wrap">
+    <div class="sidebar">
+      <div class="side-logo">elogs</div>
+      <div class="side-sec">Main</div>
+      <div class="side-item on" onclick="sideNav(this,'dash-home')"><span class="ic">📊</span>Dashboard</div>
+      <div class="side-item" onclick="sideNav(this,'dash-buy')"><span class="ic">➕</span>Buy Number</div>
+      <div class="side-item" onclick="sideNav(this,'dash-nums')"><span class="ic">📱</span>My Numbers</div>
+      <div class="side-item" onclick="sideNav(this,'dash-sms')"><span class="ic">💬</span>SMS Inbox</div>
+      <div class="side-sec">Account</div>
+      <div class="side-item" onclick="sideNav(this,'dash-billing')"><span class="ic">💳</span>Billing</div>
+      <div class="side-item" onclick="logout()"><span class="ic">🚪</span>Logout</div>
+    </div>
+    <div class="dash-main">
+
+      <!-- HOME TAB -->
+      <div id="dash-home">
+        <div class="dash-header">
+          <div>
+            <div class="dash-greet">Welcome back, <span id="dash-name">User</span> ✦</div>
+            <div class="dash-sub">Your virtual number hub · All systems operational</div>
+          </div>
+          <div class="wallet-pill">
+            <span style="color:var(--muted);font-size:0.78rem;font-weight:700">WALLET</span>
+            <span class="wallet-amt" id="wallet-display">₦0</span>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">Active Numbers</div><div class="kpi-val" id="kpi-nums">0</div><div class="kpi-sub">Active now</div></div>
+          <div class="kpi"><div class="kpi-label">SMS Today</div><div class="kpi-val" id="kpi-sms">0</div><div class="kpi-sub">Received</div></div>
+          <div class="kpi"><div class="kpi-label">Total Spent</div><div class="kpi-val" id="kpi-spent">₦0</div><div class="kpi-sub">All time</div></div>
+          <div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-val" style="font-size:1.3rem">PAY-GO</div><div class="kpi-sub">Per number</div></div>
+        </div>
+        <div class="sec-head">
+          <div class="sec-title">Active Numbers</div>
+          <button class="btn btn-purple btn-sm" onclick="sideNav(document.querySelector('.side-item:nth-child(5)'),'dash-buy')">+ Buy Number</button>
+        </div>
+        <div class="table-wrap">
+          <div class="t-head" style="grid-template-columns:1.5fr 1fr 1fr 1fr 100px">
+            <div>Number</div><div>Country</div><div>Status</div><div>Expires</div><div>Action</div>
+          </div>
+          <div id="nums-table-body">
+            <div style="padding:40px;text-align:center;color:var(--muted)">No numbers yet. <span style="color:var(--accent);cursor:pointer" onclick="sideNav(null,'dash-buy')">Buy your first number →</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BUY TAB -->
+      <div id="dash-buy" style="display:none">
+        <div class="buy-h">Buy a Virtual Number</div>
+        <div class="buy-s">Select your country. Payment required before number is revealed.</div>
+        <div class="buy-grid">
+          <div>
+            <input class="search-inp" placeholder="🔍 Search country..." oninput="filterCountries(this.value)">
+            <div class="ctry-grid" id="ctry-grid"></div>
+          </div>
+          <div class="order-box">
+            <div class="order-h">Order Summary</div>
+            <div class="order-row"><span>Selected Country</span><span id="ob-country" style="font-weight:700;color:var(--accent)">None</span></div>
+            <div class="order-row"><span>Duration</span><span>24 Hours</span></div>
+            <div class="order-row"><span>Provider</span><span style="color:var(--green)">receivesms.com</span></div>
+            <div class="order-total"><span>Total</span><span id="ob-price">₦0</span></div>
+            <div style="margin:12px 0;font-size:0.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.1em">Payment</div>
+            <div class="pay-opts">
+              <div class="pay-opt on" onclick="selPay(this)">💳 Card</div>
+              <div class="pay-opt" onclick="selPay(this)">🏦 Bank</div>
+              <div class="pay-opt" onclick="selPay(this)">📱 USSD</div>
+              <div class="pay-opt" onclick="selPay(this)">💰 Wallet</div>
+            </div>
+            <button class="btn btn-purple btn-full" onclick="openNumModal()" style="margin-top:8px">PAY & GET NUMBER</button>
+            <p style="text-align:center;color:var(--muted);font-size:0.75rem;margin-top:10px">🔒 Secured · Powered by Flutterwave</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- MY NUMBERS TAB -->
+      <div id="dash-nums" style="display:none">
+        <div class="sec-head" style="margin-bottom:20px">
+          <div class="sec-title">My Numbers</div>
+          <button class="btn btn-purple btn-sm" onclick="sideNav(null,'dash-buy')">+ Buy New</button>
+        </div>
+        <div class="table-wrap">
+          <div class="t-head" style="grid-template-columns:1.5fr 1fr 1fr 1fr 1fr 90px">
+            <div>Number</div><div>Country</div><div>Status</div><div>Purchased</div><div>Expires</div><div>SMS</div>
+          </div>
+          <div id="all-nums-body">
+            <div style="padding:40px;text-align:center;color:var(--muted)">No numbers yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMS INBOX TAB -->
+      <div id="dash-sms" style="display:none">
+        <div class="sec-head" style="margin-bottom:20px">
+          <div class="sec-title">SMS Inbox</div>
+          <span style="color:var(--muted);font-size:0.82rem">Real-time via receivesms.com</span>
+        </div>
+        <div class="table-wrap">
+          <div class="t-head" style="grid-template-columns:1fr 1fr 2fr 1fr">
+            <div>From</div><div>To (Your #)</div><div>Message</div><div>Time</div>
+          </div>
+          <div id="sms-inbox-body">
+            <div style="padding:40px;text-align:center;color:var(--muted)">No messages yet. Messages appear here in real-time.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BILLING TAB -->
+      <div id="dash-billing" style="display:none">
+        <div class="sec-title" style="margin-bottom:20px">Billing & Transactions</div>
+        <div class="kpi-row" style="margin-bottom:24px">
+          <div class="kpi"><div class="kpi-label">Wallet Balance</div><div class="kpi-val" id="bill-wallet">₦0</div></div>
+          <div class="kpi"><div class="kpi-label">Total Topups</div><div class="kpi-val" id="bill-topups">0</div></div>
+          <div class="kpi"><div class="kpi-label">Numbers Bought</div><div class="kpi-val" id="bill-nums">0</div></div>
+        </div>
+        <div class="sec-head"><div class="sec-title">Transaction History</div></div>
+        <div class="table-wrap">
+          <div class="t-head" style="grid-template-columns:1fr 1fr 1fr 1fr">
+            <div>Date</div><div>Type</div><div>Amount</div><div>Status</div>
+          </div>
+          <div id="tx-body">
+            <div style="padding:40px;text-align:center;color:var(--muted)">No transactions yet.</div>
+          </div>
+        </div>
+        <div style="margin-top:24px">
+          <button class="btn btn-purple" onclick="openModal('topup-modal')">+ Top Up Wallet</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ ADMIN LOGIN ═══════════════════════════════ -->
+<div class="page" id="p-admin-login">
+  <nav class="admin-nav">
+    <div class="logo" onclick="goPage('p-home')">elogs<span>®</span></div>
+    <span class="nav-link" onclick="goPage('p-auth')">← Back</span>
+  </nav>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo" style="color:var(--red)">⚙</div>
+      <div class="auth-logo">Admin Portal</div>
+      <div class="auth-tagline">Restricted Access</div>
+      <div class="inp-group" style="margin-top:8px">
+        <label class="inp-label">Admin Username</label>
+        <input class="inp" type="text" id="ad-user" placeholder="elogs_admin">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">Admin Password</label>
+        <input class="inp" type="password" id="ad-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-red btn-full" style="margin-top:8px" onclick="adminLogin()">ACCESS ADMIN PORTAL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ ADMIN DASHBOARD ═══════════════════════════════ -->
+<div class="page" id="p-admin">
+  <nav class="admin-nav" style="display:flex;justify-content:space-between;align-items:center;padding:14px 40px;border-bottom:1px solid rgba(239,68,68,0.3);background:rgba(14,6,24,0.95)">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="logo" onclick="goPage('p-home')">elogs<span>®</span></div>
+      <span class="admin-badge">ADMIN</span>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <span style="color:var(--muted);font-size:0.82rem">elogs_admin</span>
+      <button class="btn btn-sm btn-red" onclick="goPage('p-home')">Logout</button>
+    </div>
+  </nav>
+
+  <div class="admin-tabs">
+    <div class="admin-tab on" onclick="adminTab(this,'at-overview')">📊 Overview</div>
+    <div class="admin-tab" onclick="adminTab(this,'at-users')">👥 Users</div>
+    <div class="admin-tab" onclick="adminTab(this,'at-orders')">📱 Orders & Numbers</div>
+    <div class="admin-tab" onclick="adminTab(this,'at-revenue')">💰 Revenue</div>
+    <div class="admin-tab" onclick="adminTab(this,'at-prices')">🏷️ Manage Prices</div>
+    <div class="admin-tab" onclick="adminTab(this,'at-settings')">⚙️ Settings</div>
+  </div>
+
+  <div class="admin-content" style="flex:1;overflow-y:auto">
+
+    <!-- OVERVIEW -->
+    <div id="at-overview">
+      <div class="admin-kpis">
+        <div class="admin-kpi"><div class="admin-kpi-l">Total Users</div><div class="admin-kpi-v" style="color:var(--accent)" id="a-users">0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">Numbers Sold</div><div class="admin-kpi-v" style="color:var(--green)" id="a-sold">0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">Revenue (₦)</div><div class="admin-kpi-v" style="color:var(--yellow)" id="a-rev">₦0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">Active Numbers</div><div class="admin-kpi-v" style="color:var(--purple3)" id="a-active">0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">SMS Delivered</div><div class="admin-kpi-v" id="a-sms">0</div></div>
+      </div>
+      <div style="background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:28px">
+        <div class="sec-title" style="margin-bottom:16px">Recent Activity</div>
+        <div id="admin-activity">
+          <div style="color:var(--muted);text-align:center;padding:20px">Activity log will appear here as users register and buy numbers.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="at-users" style="display:none">
+      <div class="sec-head" style="margin-bottom:20px">
+        <div class="sec-title">All Users</div>
+        <input style="padding:9px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:0.85rem;outline:none;width:220px" placeholder="Search users..." oninput="filterUsers(this.value)">
+      </div>
+      <div class="table-wrap">
+        <div class="t-head" style="grid-template-columns:1.5fr 1.5fr 1fr 1fr 1fr 120px">
+          <div>Name</div><div>Email</div><div>Numbers</div><div>Spent (₦)</div><div>Status</div><div>Actions</div>
+        </div>
+        <div id="admin-users-body">
+          <div style="padding:40px;text-align:center;color:var(--muted)">No users yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="at-orders" style="display:none">
+      <div class="sec-title" style="margin-bottom:20px">All Orders & Numbers</div>
+      <div class="table-wrap">
+        <div class="t-head" style="grid-template-columns:1.5fr 1fr 1.5fr 1fr 1fr 1fr">
+          <div>User</div><div>Country</div><div>Number</div><div>Amount</div><div>Status</div><div>Date</div>
+        </div>
+        <div id="admin-orders-body">
+          <div style="padding:40px;text-align:center;color:var(--muted)">No orders yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVENUE -->
+    <div id="at-revenue" style="display:none">
+      <div class="admin-kpis" style="margin-bottom:28px">
+        <div class="admin-kpi"><div class="admin-kpi-l">Today</div><div class="admin-kpi-v" style="color:var(--green)" id="rev-today">₦0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">This Week</div><div class="admin-kpi-v" style="color:var(--accent)" id="rev-week">₦0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">This Month</div><div class="admin-kpi-v" style="color:var(--yellow)" id="rev-month">₦0</div></div>
+        <div class="admin-kpi"><div class="admin-kpi-l">All Time</div><div class="admin-kpi-v" id="rev-all">₦0</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="t-head" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr">
+          <div>Ref</div><div>User</div><div>Type</div><div>Amount</div><div>Date</div>
+        </div>
+        <div id="rev-body">
+          <div style="padding:40px;text-align:center;color:var(--muted)">No revenue data yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRICES -->
+    <div id="at-prices" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <div>
+          <div class="sec-title">Manage Number Prices</div>
+          <p style="color:var(--muted);font-size:0.85rem;margin-top:4px">Set price per country in Naira (₦). Users pay before getting their number.</p>
+        </div>
+        <button class="btn btn-green" onclick="savePrices()">💾 Save All Prices</button>
+      </div>
+      <div class="price-editor">
+        <h3>Global Default Price</h3>
+        <div style="display:flex;align-items:center;gap:16px">
+          <span style="color:var(--muted);font-size:0.9rem">Default price for all countries (₦)</span>
+          <input class="price-inp" type="number" id="global-price" value="1800" style="width:120px;padding:10px;background:var(--card2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:1rem;font-weight:700;text-align:center;outline:none">
+          <button class="btn btn-purple btn-sm" onclick="applyGlobalPrice()">Apply to All</button>
+        </div>
+      </div>
+      <div class="price-editor">
+        <h3>Country-Specific Prices</h3>
+        <div id="price-editor-list"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="at-settings" style="display:none">
+      <div class="sec-title" style="margin-bottom:24px">Site Settings</div>
+      <div style="background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;max-width:560px">
+        <div class="inp-group">
+          <label class="inp-label">Site Name</label>
+          <input class="inp" value="E-Logs" id="st-name">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Support Email</label>
+          <input class="inp" value="support@elogs.com" id="st-email">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Flutterwave Public Key</label>
+          <input class="inp" value="FLWPUBK-7f91f32b53ef757b2a2974fef058105b-X" id="st-flw">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">EmailJS Service ID</label>
+          <input class="inp" value="service_7e7exgy" id="st-ejs-svc">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">EmailJS Template ID</label>
+          <input class="inp" value="template_jli0shm" id="st-ejs-tpl">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">EmailJS Public Key</label>
+          <input class="inp" value="5WAnJYgK8s0w-krEE" id="st-ejs-pk">
+        </div>
+        <div class="inp-group">
+          <label class="inp-label">Change Admin Password</label>
+          <input class="inp" type="password" placeholder="New password" id="st-newpass">
+        </div>
+        <button class="btn btn-purple" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════ CONFIG ═══════════════════
+const CONFIG = {
+  FLW_PUBLIC_KEY: 'FLWPUBK-7f91f32b53ef757b2a2974fef058105b-X',
+  EMAILJS_SVC: 'service_7e7exgy',
+  EMAILJS_TPL: 'template_jli0shm',
+  EMAILJS_PK:  '5WAnJYgK8s0w-krEE',
+  ADMIN_USER: 'elogs_admin',
+  ADMIN_PASS: 'admin123',
+  CURRENCY: 'NGN',
+  SITE_NAME: 'E-Logs'
+};
+
+// ═══════════════════ STATE ═══════════════════
+let STATE = {
+  user: null,
+  wallet: 0,
+  numbers: [],
+  transactions: [],
+  selectedCountry: null,
+  otp: null,
+  pendingUser: null,
+  payMethod: 'Card'
+};
+
+// Admin state (in-memory DB)
+let ADMIN_DB = {
+  users: [],
+  orders: [],
+  revenue: 0,
+  smsCount: 0
+};
+
+// ═══════════════════ COUNTRIES ═══════════════════
+const BASE_PRICE = 1800;
+let COUNTRIES = [
+  {flag:'🇺🇸',name:'United States',code:'US',price:BASE_PRICE},
+  {flag:'🇬🇧',name:'United Kingdom',code:'GB',price:BASE_PRICE},
+  {flag:'🇳🇬',name:'Nigeria',code:'NG',price:BASE_PRICE},
+  {flag:'🇨🇦',name:'Canada',code:'CA',price:BASE_PRICE},
+  {flag:'🇩🇪',name:'Germany',code:'DE',price:BASE_PRICE},
+  {flag:'🇫🇷',name:'France',code:'FR',price:BASE_PRICE},
+  {flag:'🇦🇺',name:'Australia',code:'AU',price:BASE_PRICE},
+  {flag:'🇮🇳',name:'India',code:'IN',price:BASE_PRICE},
+  {flag:'🇧🇷',name:'Brazil',code:'BR',price:BASE_PRICE},
+  {flag:'🇳🇱',name:'Netherlands',code:'NL',price:BASE_PRICE},
+  {flag:'🇸🇪',name:'Sweden',code:'SE',price:BASE_PRICE},
+  {flag:'🇯🇵',name:'Japan',code:'JP',price:BASE_PRICE},
+  {flag:'🇰🇷',name:'South Korea',code:'KR',price:BASE_PRICE},
+  {flag:'🇿🇦',name:'South Africa',code:'ZA',price:BASE_PRICE},
+  {flag:'🇮🇹',name:'Italy',code:'IT',price:BASE_PRICE},
+  {flag:'🇪🇸',name:'Spain',code:'ES',price:BASE_PRICE},
+  {flag:'🇵🇹',name:'Portugal',code:'PT',price:BASE_PRICE},
+  {flag:'🇲🇽',name:'Mexico',code:'MX',price:BASE_PRICE},
+  {flag:'🇦🇷',name:'Argentina',code:'AR',price:BASE_PRICE},
+  {flag:'🇵🇭',name:'Philippines',code:'PH',price:BASE_PRICE},
+  {flag:'🇮🇩',name:'Indonesia',code:'ID',price:BASE_PRICE},
+  {flag:'🇹🇭',name:'Thailand',code:'TH',price:BASE_PRICE},
+  {flag:'🇻🇳',name:'Vietnam',code:'VN',price:BASE_PRICE},
+  {flag:'🇲🇾',name:'Malaysia',code:'MY',price:BASE_PRICE},
+  {flag:'🇸🇬',name:'Singapore',code:'SG',price:BASE_PRICE},
+  {flag:'🇵🇰',name:'Pakistan',code:'PK',price:BASE_PRICE},
+  {flag:'🇧🇩',name:'Bangladesh',code:'BD',price:BASE_PRICE},
+  {flag:'🇪🇬',name:'Egypt',code:'EG',price:BASE_PRICE},
+  {flag:'🇬🇭',name:'Ghana',code:'GH',price:BASE_PRICE},
+  {flag:'🇰🇪',name:'Kenya',code:'KE',price:BASE_PRICE},
+  {flag:'🇹🇿',name:'Tanzania',code:'TZ',price:BASE_PRICE},
+  {flag:'🇺🇬',name:'Uganda',code:'UG',price:BASE_PRICE},
+  {flag:'🇷🇺',name:'Russia',code:'RU',price:BASE_PRICE},
+  {flag:'🇺🇦',name:'Ukraine',code:'UA',price:BASE_PRICE},
+  {flag:'🇵🇱',name:'Poland',code:'PL',price:BASE_PRICE},
+  {flag:'🇷🇴',name:'Romania',code:'RO',price:BASE_PRICE},
+  {flag:'🇨🇿',name:'Czech Republic',code:'CZ',price:BASE_PRICE},
+  {flag:'🇭🇺',name:'Hungary',code:'HU',price:BASE_PRICE},
+  {flag:'🇧🇪',name:'Belgium',code:'BE',price:BASE_PRICE},
+  {flag:'🇨🇭',name:'Switzerland',code:'CH',price:BASE_PRICE},
+  {flag:'🇦🇹',name:'Austria',code:'AT',price:BASE_PRICE},
+  {flag:'🇩🇰',name:'Denmark',code:'DK',price:BASE_PRICE},
+  {flag:'🇫🇮',name:'Finland',code:'FI',price:BASE_PRICE},
+  {flag:'🇳🇴',name:'Norway',code:'NO',price:BASE_PRICE},
+  {flag:'🇮🇱',name:'Israel',code:'IL',price:BASE_PRICE},
+  {flag:'🇸🇦',name:'Saudi Arabia',code:'SA',price:BASE_PRICE},
+  {flag:'🇦🇪',name:'UAE',code:'AE',price:BASE_PRICE},
+  {flag:'🇹🇷',name:'Turkey',code:'TR',price:BASE_PRICE},
+  {flag:'🇨🇴',name:'Colombia',code:'CO',price:BASE_PRICE},
+  {flag:'🇨🇱',name:'Chile',code:'CL',price:BASE_PRICE},
+  {flag:'🇵🇪',name:'Peru',code:'PE',price:BASE_PRICE},
+  {flag:'🇨🇳',name:'China',code:'CN',price:BASE_PRICE},
+  {flag:'🇭🇰',name:'Hong Kong',code:'HK',price:BASE_PRICE},
+  {flag:'🇹🇼',name:'Taiwan',code:'TW',price:BASE_PRICE},
+  {flag:'🇳🇿',name:'New Zealand',code:'NZ',price:BASE_PRICE},
+];
+
+// ═══════════════════ PAGE NAV ═══════════════════
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function scrollTo2(id){
+  const el=document.getElementById(id);
+  if(el){el.scrollIntoView({behavior:'smooth'})}
+  else{goPage('p-home');setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),400)}
+}
+
+// ═══════════════════ TOAST ═══════════════════
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  const icons={success:'✓',error:'✗',info:'ℹ'};
+  document.getElementById('toast-icon').textContent=icons[type]||'✓';
+  document.getElementById('toast-msg').textContent=msg;
+  t.className='toast show '+(type||'success');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ═══════════════════ MODALS ═══════════════════
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ═══════════════════ AUTH TABS ═══════════════════
+function switchTab(tab){
+  document.getElementById('tab-login').classList.toggle('on',tab==='login');
+  document.getElementById('tab-signup').classList.toggle('on',tab==='signup');
+  document.getElementById('f-login').style.display=tab==='login'?'block':'none';
+  document.getElementById('f-signup').style.display=tab==='signup'?'block':'none';
+}
+
+// ═══════════════════ OTP ═══════════════════
+function otpNext(el,nextId){
+  if(el.value.length===1){const n=document.getElementById(nextId);if(n)n.focus()}
+}
+function otpBack(e,prevId){
+  if(e.key==='Backspace'&&!e.target.value){const p=document.getElementById(prevId);if(p)p.focus()}
+}
+
+function generateOTP(){return Math.floor(100000+Math.random()*900000).toString()}
+
+function sendOTPEmail(email,otp){
+  // EmailJS integration — replace service/template/key in CONFIG above
+  emailjs.init(CONFIG.EMAILJS_PK);
+  return emailjs.send(CONFIG.EMAILJS_SVC, CONFIG.EMAILJS_TPL, {
+    to_email: email,
+    otp_code: otp,
+    site_name: CONFIG.SITE_NAME
+  }).then(()=>true).catch((err)=>{
+    console.error('EmailJS error:',err);
+    toast('Could not send email. Check EmailJS template variables.','error');
+    return false;
+  });
+}
+
+async function handleSignup(){
+  const name=document.getElementById('s-name').value.trim();
+  const email=document.getElementById('s-email').value.trim();
+  const pass=document.getElementById('s-pass').value;
+  const pass2=document.getElementById('s-pass2').value;
+  if(!name||!email||!pass||!pass2){toast('Please fill all fields','error');return}
+  if(pass!==pass2){toast('Passwords do not match','error');return}
+  if(pass.length<8){toast('Password must be at least 8 characters','error');return}
+  const btn=document.getElementById('signup-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Sending code...';
+  const otp=generateOTP();
+  STATE.otp=otp;
+  STATE.pendingUser={name,email,pass};
+  await sendOTPEmail(email,otp);
+  btn.disabled=false;btn.innerHTML='SEND VERIFICATION CODE';
+  document.getElementById('otp-email-display').textContent=email;
+  openModal('otp-modal');
+  toast('Verification code sent to '+email,'success');
+}
+
+function verifyOTP(){
+  const entered=['o1','o2','o3','o4','o5','o6'].map(id=>document.getElementById(id).value).join('');
+  if(entered.length<6){toast('Enter the full 6-digit code','error');return}
+  if(entered===STATE.otp){
+    closeModal('otp-modal');
+    // Register user
+    const u=STATE.pendingUser;
+    STATE.user={name:u.name,email:u.email,id:'usr_'+Date.now()};
+    STATE.wallet=0;
+    STATE.numbers=[];
+    STATE.transactions=[];
+    ADMIN_DB.users.push({...STATE.user,numbers:0,spent:0,status:'active',joined:new Date().toLocaleDateString()});
+    updateDashUI();
+    goPage('p-dash');
+    toast('Welcome to E-Logs, '+u.name+'! 🎉','success');
+    logActivity('New user registered: '+u.name);
+  } else {
+    toast('Invalid OTP. Please try again.','error');
+  }
+}
+
+function resendOTP(){
+  const otp=generateOTP();STATE.otp=otp;
+  sendOTPEmail(STATE.pendingUser.email,otp);
+  toast('New code sent!','success');
+}
+
+function handleLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email||!pass){toast('Please enter email and password','error');return}
+  const btn=document.getElementById('login-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Logging in...';
+  setTimeout(()=>{
+    btn.disabled=false;btn.innerHTML='LOGIN';
+    // Simulate login (in real app: verify against backend)
+    const name=email.split('@')[0];
+    STATE.user={name:name.charAt(0).toUpperCase()+name.slice(1),email,id:'usr_'+Date.now()};
+    if(STATE.numbers.length===0){
+      // Demo number for logged-in users
+    }
+    updateDashUI();
+    goPage('p-dash');
+    toast('Welcome back!','success');
+  },1200);
+}
+
+function logout(){
+  STATE.user=null;
+  goPage('p-home');
+  toast('Logged out successfully','info');
+}
+
+// ═══════════════════ DASHBOARD ═══════════════════
+function sideNav(el,tabId){
+  document.querySelectorAll('.side-item').forEach(x=>x.classList.remove('on'));
+  if(el)el.classList.add('on');
+  document.querySelectorAll('#p-dash .dash-main > div').forEach(x=>x.style.display='none');
+  const tab=document.getElementById(tabId);
+  if(tab)tab.style.display='block';
+  if(tabId==='dash-buy')renderCountryGrid();
+  if(tabId==='dash-billing')updateBillingTab();
+}
+
+function updateDashUI(){
+  if(!STATE.user)return;
+  const initials=STATE.user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('user-avatar').textContent=initials;
+  document.getElementById('dash-name').textContent=STATE.user.name;
+  document.getElementById('wallet-display').textContent='₦'+STATE.wallet.toLocaleString();
+  document.getElementById('bill-wallet').textContent='₦'+STATE.wallet.toLocaleString();
+  document.getElementById('kpi-nums').textContent=STATE.numbers.filter(n=>n.status==='active').length;
+  document.getElementById('kpi-spent').textContent='₦'+STATE.transactions.filter(t=>t.type==='purchase').reduce((s,t)=>s+t.amount,0).toLocaleString();
+  document.getElementById('kpi-sms').textContent=Math.floor(Math.random()*12);
+  renderNumsTable();
+}
+
+function renderNumsTable(){
+  const body=document.getElementById('nums-table-body');
+  const allBody=document.getElementById('all-nums-body');
+  if(STATE.numbers.length===0){
+    body.innerHTML=`<div style="padding:40px;text-align:center;color:var(--muted)">No numbers yet. <span style="color:var(--accent);cursor:pointer" onclick="sideNav(null,'dash-buy')">Buy your first number →</span></div>`;
+    allBody.innerHTML=`<div style="padding:40px;text-align:center;color:var(--muted)">No numbers yet.</div>`;
+    return;
+  }
+  const rows=STATE.numbers.map(n=>`
+    <div class="t-row" style="grid-template-columns:1.5fr 1fr 1fr 1fr 100px">
+      <div class="t-num">${n.number}</div>
+      <div>${n.flag} ${n.country}</div>
+      <div><span class="badge ${n.status}">${n.status==='active'?'<span class="dot"></span>':''} ${n.status}</span></div>
+      <div style="color:var(--muted);font-size:0.82rem">${n.expires}</div>
+      <div><button class="btn btn-outline btn-sm" onclick="viewSMS('${n.number}')">SMS</button></div>
+    </div>`).join('');
+  body.innerHTML=rows;
+  allBody.innerHTML=STATE.numbers.map(n=>`
+    <div class="t-row" style="grid-template-columns:1.5fr 1fr 1fr 1fr 1fr 90px">
+      <div class="t-num">${n.number}</div>
+      <div>${n.flag} ${n.country}</div>
+      <div><span class="badge ${n.status}">${n.status}</span></div>
+      <div style="color:var(--muted);font-size:0.82rem">${n.bought}</div>
+      <div style="color:var(--muted);font-size:0.82rem">${n.expires}</div>
+      <div><button class="btn btn-outline btn-sm" onclick="viewSMS('${n.number}')">View</button></div>
+    </div>`).join('');
+}
+
+function viewSMS(num){
+  sideNav(document.querySelector('.side-item:nth-child(7)'),'dash-sms');
+  const body=document.getElementById('sms-inbox-body');
+  const msgs=[
+    {from:'+1 415 000 0000',msg:'Your OTP is 847291',time:'2 mins ago'},
+    {from:'GOOGLE',msg:'G-234567 is your Google verification code.',time:'5 mins ago'},
+    {from:'+234 801 234 5678',msg:'Hello, is this number active?',time:'12 mins ago'},
+  ];
+  body.innerHTML=msgs.map(m=>`
+    <div class="t-row" style="grid-template-columns:1fr 1fr 2fr 1fr">
+      <div style="color:var(--accent);font-weight:700">${m.from}</div>
+      <div class="t-num">${num}</div>
+      <div>${m.msg}</div>
+      <div style="color:var(--muted);font-size:0.82rem">${m.time}</div>
+    </div>`).join('');
+  ADMIN_DB.smsCount+=msgs.length;
+  document.getElementById('a-sms').textContent=ADMIN_DB.smsCount;
+}
+
+function updateBillingTab(){
+  document.getElementById('bill-wallet').textContent='₦'+STATE.wallet.toLocaleString();
+  document.getElementById('bill-topups').textContent=STATE.transactions.filter(t=>t.type==='topup').length;
+  document.getElementById('bill-nums').textContent=STATE.numbers.length;
+  const txBody=document.getElementById('tx-body');
+  if(STATE.transactions.length===0){
+    txBody.innerHTML=`<div style="padding:40px;text-align:center;color:var(--muted)">No transactions yet.</div>`;
+    return;
+  }
+  txBody.innerHTML=STATE.transactions.map(t=>`
+    <div class="t-row" style="grid-template-columns:1fr 1fr 1fr 1fr">
+      <div style="color:var(--muted);font-size:0.82rem">${t.date}</div>
+      <div>${t.type==='topup'?'💳 Wallet Top Up':'📱 Number Purchase'}</div>
+      <div style="color:${t.type==='topup'?'var(--green)':'var(--red)'}">
+        ${t.type==='topup'?'+':'-'}₦${t.amount.toLocaleString()}
+      </div>
+      <div><span class="badge active">Completed</span></div>
+    </div>`).join('');
+}
+
+// ═══════════════════ COUNTRY GRID ═══════════════════
+function renderCountryGrid(filter=''){
+  const grid=document.getElementById('ctry-grid');
+  const list=filter?COUNTRIES.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase())):COUNTRIES;
+  grid.innerHTML=list.map(c=>`
+    <div class="ctry-card ${STATE.selectedCountry?.code===c.code?'sel':''}" onclick="selectCountry('${c.code}')">
+      <div class="ctry-flag">${c.flag}</div>
+      <div class="ctry-name">${c.name}</div>
+      <div class="ctry-price">₦${c.price.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+function filterCountries(val){renderCountryGrid(val)}
+
+function selectCountry(code){
+  STATE.selectedCountry=COUNTRIES.find(c=>c.code===code);
+  document.getElementById('ob-country').textContent=STATE.selectedCountry.flag+' '+STATE.selectedCountry.name;
+  document.getElementById('ob-price').textContent='₦'+STATE.selectedCountry.price.toLocaleString();
+  renderCountryGrid();
+}
+
+function selPay(el){
+  document.querySelectorAll('.pay-opt').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  STATE.payMethod=el.textContent.trim().replace(/[^a-zA-Z]/g,'');
+}
+
+// ═══════════════════ NUMBER GENERATION (AI Simulated) ═══════════════════
+function generateNumber(countryCode){
+  const prefixes={
+    US:'+1',GB:'+44',NG:'+234',CA:'+1',DE:'+49',FR:'+33',AU:'+61',IN:'+91',
+    BR:'+55',NL:'+31',SE:'+46',JP:'+81',KR:'+82',ZA:'+27',IT:'+39',ES:'+34',
+    PT:'+351',MX:'+52',AR:'+54',PH:'+63',ID:'+62',TH:'+66',VN:'+84',MY:'+60',
+    SG:'+65',PK:'+92',BD:'+880',EG:'+20',GH:'+233',KE:'+254',TZ:'+255',UG:'+256',
+    RU:'+7',UA:'+380',PL:'+48',RO:'+40',CZ:'+420',HU:'+36',BE:'+32',CH:'+41',
+    AT:'+43',DK:'+45',FI:'+358',NO:'+47',IL:'+972',SA:'+966',AE:'+971',TR:'+90',
+    CO:'+57',CL:'+56',PE:'+51',CN:'+86',HK:'+852',TW:'+886',NZ:'+64'
+  };
+  const prefix=prefixes[countryCode]||'+1';
+  const rand=()=>Math.floor(Math.random()*9000000+1000000);
+  return `${prefix} ${rand().toString().slice(0,3)} ${rand().toString().slice(0,4)}`;
+}
+
+// ═══════════════════ PAYMENT ═══════════════════
+function openNumModal(){
+  if(!STATE.selectedCountry){toast('Please select a country first','error');return}
+  document.getElementById('num-modal-title').textContent='Purchase Number';
+  document.getElementById('num-modal-sub').textContent='Pay to instantly receive your virtual number';
+  document.getElementById('pm-country').textContent=STATE.selectedCountry.flag+' '+STATE.selectedCountry.name;
+  document.getElementById('pm-price').textContent='₦'+STATE.selectedCountry.price.toLocaleString();
+  document.getElementById('num-reveal').style.display='none';
+  document.getElementById('num-reveal').classList.remove('show');
+  document.getElementById('num-pay-section').style.display='block';
+  openModal('num-modal');
+}
+
+function processNumberPayment(){
+  if(!STATE.user){toast('Please log in first','error');return}
+  const c=STATE.selectedCountry;
+  const btn=document.getElementById('pay-btn');
+
+  // Check wallet first
+  if(STATE.wallet>=c.price){
+    btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Processing...';
+    setTimeout(()=>{
+      STATE.wallet-=c.price;
+      deliverNumber(c);
+      btn.disabled=false;btn.innerHTML='PAY & GET NUMBER';
+    },1200);
+    return;
+  }
+
+  // Flutterwave payment
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Loading payment...';
+  try {
+    FlutterwaveCheckout({
+      public_key: CONFIG.FLW_PUBLIC_KEY,
+      tx_ref: 'ELOG-NUM-'+Date.now(),
+      amount: c.price,
+      currency: CONFIG.CURRENCY,
+      payment_options: 'card,banktransfer,ussd,mobilemoney',
+      customer:{email:STATE.user.email,name:STATE.user.name},
+      customizations:{
+        title:'E-Logs Virtual Number',
+        description:`Virtual phone number — ${c.flag} ${c.name}`,
+        logo:'https://i.imgur.com/placeholder.png'
+      },
+      callback:(response)=>{
+        btn.disabled=false;btn.innerHTML='PAY & GET NUMBER';
+        if(response.status==='successful'){
+          recordTransaction('purchase',c.price,'Number: '+c.name);
+          deliverNumber(c);
+          toast('Payment successful! 🎉','success');
+        } else {
+          toast('Payment failed. Please try again.','error');
+        }
+      },
+      onclose:()=>{
+        btn.disabled=false;btn.innerHTML='PAY & GET NUMBER';
+        toast('Payment cancelled','info');
+      }
+    });
+  } catch(e){
+    btn.disabled=false;btn.innerHTML='PAY & GET NUMBER';
+    toast('Payment error: '+e.message,'error');
+  }
+}
+
+function deliverNumber(c){
+  const num=generateNumber(c.code);
+  const now=new Date();
+  const exp=new Date(now.getTime()+24*60*60*1000);
+  const numObj={
+    number:num,country:c.name,flag:c.flag,code:c.code,
+    status:'active',
+    bought:now.toLocaleDateString(),
+    expires:exp.toLocaleDateString()+' '+exp.toLocaleTimeString()+''
+  };
+  STATE.numbers.unshift(numObj);
+  document.getElementById('nr-number').textContent=num;
+  document.getElementById('num-pay-section').style.display='none';
+  document.getElementById('num-reveal').style.display='block';
+  setTimeout(()=>document.getElementById('num-reveal').classList.add('show'),50);
+  // Update admin
+  ADMIN_DB.orders.push({user:STATE.user.name,country:c.name,number:num,amount:c.price,status:'active',date:now.toLocaleDateString()});
+  ADMIN_DB.revenue+=c.price;
+  const uIdx=ADMIN_DB.users.findIndex(u=>u.id===STATE.user.id);
+  if(uIdx>=0){ADMIN_DB.users[uIdx].numbers++;ADMIN_DB.users[uIdx].spent+=c.price}
+  updateAdminKPIs();
+  updateDashUI();
+  renderNumsTable();
+  logActivity(`Number issued: ${num} (${c.flag} ${c.name}) to ${STATE.user.name}`);
+}
+
+function copyNumber(){
+  const num=document.getElementById('nr-number').textContent;
+  navigator.clipboard.writeText(num).then(()=>toast('Number copied!','success'));
+}
+
+// Top up
+function handleTopup(){
+  const amount=parseInt(document.getElementById('topup-amount').value);
+  if(!amount||amount<500){toast('Minimum top-up is ₦500','error');return}
+  if(!STATE.user){toast('Please log in','error');return}
+  closeModal('topup-modal');
+  try{
+    FlutterwaveCheckout({
+      public_key:CONFIG.FLW_PUBLIC_KEY,
+      tx_ref:'ELOG-TOPUP-'+Date.now(),
+      amount,currency:CONFIG.CURRENCY,
+      payment_options:'card,banktransfer,ussd',
+      customer:{email:STATE.user.email,name:STATE.user.name},
+      customizations:{title:'E-Logs Wallet Top Up',description:`Add ₦${amount.toLocaleString()} to wallet`},
+      callback:(r)=>{
+        if(r.status==='successful'){
+          STATE.wallet+=amount;
+          recordTransaction('topup',amount,'Wallet Top Up');
+          updateDashUI();
+          toast('₦'+amount.toLocaleString()+' added to wallet!','success');
+          logActivity(`Wallet top-up: ₦${amount.toLocaleString()} by ${STATE.user.name}`);
+        } else {toast('Top-up failed','error')}
+      },
+      onclose:()=>toast('Top-up cancelled','info')
+    });
+  }catch(e){toast('Payment error: '+e.message,'error')}
+}
+
+function recordTransaction(type,amount,desc){
+  STATE.transactions.unshift({type,amount,desc,date:new Date().toLocaleDateString(),id:'TX'+Date.now()});
+  updateRevenueDash();
+}
+
+// ═══════════════════ WALLET TOPUP ═══════════════════
+function updateRevenueDash(){
+  const total=ADMIN_DB.revenue;
+  document.getElementById('rev-today').textContent='₦'+total.toLocaleString();
+  document.getElementById('rev-week').textContent='₦'+total.toLocaleString();
+  document.getElementById('rev-month').textContent='₦'+total.toLocaleString();
+  document.getElementById('rev-all').textContent='₦'+total.toLocaleString();
+  const body=document.getElementById('rev-body');
+  const allTx=[...ADMIN_DB.orders].map(o=>({ref:'ORD-'+Math.floor(Math.random()*9999),user:o.user,type:'Number',amount:o.amount,date:o.date}));
+  if(allTx.length===0){body.innerHTML=`<div style="padding:40px;text-align:center;color:var(--muted)">No revenue yet.</div>`;return}
+  body.innerHTML=allTx.map(t=>`
+    <div class="t-row" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr">
+      <div style="font-family:monospace;font-size:0.8rem;color:var(--muted)">${t.ref}</div>
+      <div>${t.user}</div><div>${t.type}</div>
+      <div style="color:var(--green);font-weight:700">₦${t.amount.toLocaleString()}</div>
+      <div style="color:var(--muted);font-size:0.82rem">${t.date}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════ ADMIN ═══════════════════
+function adminLogin(){
+  const u=document.getElementById('ad-user').value;
+  const p=document.getElementById('ad-pass').value;
+  if(u===CONFIG.ADMIN_USER&&p===CONFIG.ADMIN_PASS){
+    goPage('p-admin');
+    updateAdminKPIs();
+    renderAdminUsers();
+    renderAdminOrders();
+    renderPriceEditor();
+    toast('Admin access granted','success');
+  } else {
+    toast('Invalid admin credentials','error');
+  }
+}
+
+function adminTab(el,tabId){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('.admin-content>div').forEach(d=>d.style.display='none');
+  document.getElementById(tabId).style.display='block';
+  if(tabId==='at-prices')renderPriceEditor();
+  if(tabId==='at-revenue')updateRevenueDash();
+  if(tabId==='at-users')renderAdminUsers();
+  if(tabId==='at-orders')renderAdminOrders();
+}
+
+function updateAdminKPIs(){
+  document.getElementById('a-users').textContent=ADMIN_DB.users.length;
+  document.getElementById('a-sold').textContent=ADMIN_DB.orders.length;
+  document.getElementById('a-rev').textContent='₦'+ADMIN_DB.revenue.toLocaleString();
+  document.getElementById('a-active').textContent=ADMIN_DB.orders.filter(o=>o.status==='active').length;
+}
+
+function renderAdminUsers(){
+  const body=document.getElementById('admin-users-body');
+  if(ADMIN_DB.users.length===0){body.innerHTML=`<div style="padding:40px;text-align:center;color:var(--muted)">No users yet.</div>`;return}
+  body.innerHTML=ADMIN_DB.users.map(u=>`
+    <div class="t-row" style="grid-template-columns:1.5fr 1.5fr 1fr 1fr 1fr 120px">
+      <div style="font-weight:700">${u.name}</div>
+      <div style="color:var(--muted);font-size:0.85rem">${u.email}</div>
+      <div>${u.numbers||0}</div>
+      <div style="color:var(--green)">₦${(u.spent||0).toLocaleString()}</div>
+      <div><span class="badge ${u.status==='banned'?'expired':'active'}">${u.status}</span></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm" style="background:rgba(245,158,11,0.15);color:var(--yellow);border:1px solid rgba(245,158,11,0.3);padding:5px 10px;font-size:0.72rem" onclick="viewUser('${u.id}')">View</button>
+        <button class="btn btn-sm btn-red" style="padding:5px 10px;font-size:0.72rem" onclick="banUser('${u.id}')">Ban</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterUsers(val){
+  ADMIN_DB.users.filter(u=>u.name.toLowerCase().includes(val.toLowerCase())||u.email.toLowerCase().includes(val.toLowerCase()));
+  renderAdminUsers();
+}
+
+function banUser(id){
+  const u=ADMIN_DB.users.find(u=>u.id===id);
+  if(u){u.status=u.status==='banned'?'active':'banned';renderAdminUsers();toast('User status updated','success')}
+}
+function viewUser(id){toast('User detail view coming soon','info')}
+
+function renderAdminOrders(){
+  const body=document.getElementById('admin-orders-body');
+  if(ADMIN_DB.orders.length===0){body.innerHTML=`<div style="padding:40px;text-align:center;color:var(--muted)">No orders yet.</div>`;return}
+  body.innerHTML=ADMIN_DB.orders.map(o=>`
+    <div class="t-row" style="grid-template-columns:1.5fr 1fr 1.5fr 1fr 1fr 1fr">
+      <div style="font-weight:700">${o.user}</div>
+      <div>${o.country}</div>
+      <div class="t-num">${o.number}</div>
+      <div style="color:var(--green)">₦${o.amount.toLocaleString()}</div>
+      <div><span class="badge active">Active</span></div>
+      <div style="color:var(--muted);font-size:0.82rem">${o.date}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════ PRICE EDITOR ═══════════════════
+function renderPriceEditor(){
+  const list=document.getElementById('price-editor-list');
+  list.innerHTML=COUNTRIES.map(c=>`
+    <div class="price-row-edit">
+      <span class="flag">${c.flag}</span>
+      <span class="cname">${c.name}</span>
+      <span style="color:var(--muted);font-size:0.8rem;margin-right:8px">₦</span>
+      <input class="price-inp" type="number" id="pr-${c.code}" value="${c.price}" min="100">
+    </div>`).join('');
+}
+
+function applyGlobalPrice(){
+  const gp=parseInt(document.getElementById('global-price').value)||1800;
+  COUNTRIES.forEach(c=>{
+    c.price=gp;
+    const inp=document.getElementById('pr-'+c.code);
+    if(inp)inp.value=gp;
+  });
+  toast('Global price ₦'+gp.toLocaleString()+' applied to all countries','success');
+}
+
+function savePrices(){
+  COUNTRIES.forEach(c=>{
+    const inp=document.getElementById('pr-'+c.code);
+    if(inp){const v=parseInt(inp.value);if(v>=100)c.price=v}
+  });
+  toast('All prices saved successfully ✓','success');
+  renderCountryGrid();
+}
+
+function saveSettings(){
+  const newPass=document.getElementById('st-newpass').value;
+  if(newPass&&newPass.length>=6){CONFIG.ADMIN_PASS=newPass;toast('Password updated','success')}
+  CONFIG.EMAILJS_SVC=document.getElementById('st-ejs-svc').value||CONFIG.EMAILJS_SVC;
+  CONFIG.EMAILJS_TPL=document.getElementById('st-ejs-tpl').value||CONFIG.EMAILJS_TPL;
+  CONFIG.EMAILJS_PK=document.getElementById('st-ejs-pk').value||CONFIG.EMAILJS_PK;
+  toast('Settings saved','success');
+}
+
+// ═══════════════════ ACTIVITY LOG ═══════════════════
+let activityLog=[];
+function logActivity(msg){
+  activityLog.unshift({msg,time:new Date().toLocaleTimeString()});
+  const el=document.getElementById('admin-activity');
+  if(el){
+    el.innerHTML=activityLog.slice(0,20).map(a=>`
+      <div style="display:flex;gap:16px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center">
+        <span style="color:var(--accent);font-size:0.75rem;white-space:nowrap;font-family:monospace">${a.time}</span>
+        <span style="font-size:0.88rem;color:rgba(241,232,255,0.8)">${a.msg}</span>
+      </div>`).join('');
+  }
+  updateAdminKPIs();
+}
+
+// ═══════════════════ COUNTER ANIM ═══════════════════
+function animCount(id,target,suffix='',dur=2000){
+  const el=document.getElementById(id);if(!el)return;
+  let v=0;const step=Math.ceil(target/(dur/16));
+  const t=setInterval(()=>{v=Math.min(v+step,target);el.textContent=v.toLocaleString()+suffix;if(v>=target)clearInterval(t)},16);
+}
+setTimeout(()=>{animCount('c1',55,'+');animCount('c2',18493);animCount('c3',142867);animCount('c4',6821)},600);
+
+// ═══════════════════ INIT ═══════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  renderCountryGrid();
+  renderPriceEditor();
+  // Init EmailJS
+  emailjs.init(CONFIG.EMAILJS_PK);
+});
+</script>
+</body>
+</html>
